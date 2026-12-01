@@ -1597,21 +1597,18 @@ const SCALES = {
   E2: {
     title: '界面感知',
     items: [
-      '我觉得刚才这个界面的设计很有吸引力',
-      '我觉得这个平台给我的整体氛围偏向情感陪伴',
-      '我觉得这个平台给我的整体氛围偏向高效工具',
-      '我觉得这个AI出现在我日常社交会用的场景里'
+      '我觉得刚才看到的界面设计很有吸引力',
+      '我觉得刚才看到的界面给我的整体氛围偏向情感陪伴',
+      '我觉得刚才看到的界面给我的整体氛围偏向高效工具',
+      '我觉得刚才看到的界面像是我日常社交会用的场景'
     ]
   },
   B: {
     title: '准社会互动量表',
     items: [
-      '我觉得这个AI理解我',
       '和这个AI聊天让我感到舒适',
       '我觉得这个AI像朋友一样',
-      '我觉得这个AI关心我',
       '我觉得这个AI值得信任',
-      '我愿意继续和这个AI聊天',
       '我觉得这个AI有"人情味"',
       '和这个AI聊天让我感到很拘谨' // 反向计分题
     ]
@@ -2363,7 +2360,8 @@ function initQuestionnaire() {
     SCALES[key].items.forEach((item, idx) => {
       const div = document.createElement('div');
       div.className = 'likert-item';
-      div.innerHTML = `<div class="likert-question">${idx + 1}. ${item}<span class="required">*</span></div><div class="likert-scale" data-name="q_${key}_${idx}"></div>`;
+      const prefix = key === 'E2' ? '' : `${idx + 1}. `;
+      div.innerHTML = `<div class="likert-question">${prefix}${item}<span class="required">*</span></div><div class="likert-scale" data-name="q_${key}_${idx}"></div>`;
       container.appendChild(div);
       const scaleDiv = div.querySelector('.likert-scale');
       renderLikertScale(scaleDiv, `q_${key}_${idx}`, LIKERT_LABELS);
