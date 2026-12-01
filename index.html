@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>AI交互体验研究</title>
+<title>AI 对话体验研究</title>
 <style>
 /* ===== RESET & BASE ===== */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -853,7 +853,7 @@ body {
 <div id="page-consent" class="page active">
   <div class="container">
     <div class="consent-box">
-      <div class="consent-title">欢迎参与人机交互体验实验</div>
+      <div class="consent-title">欢迎参与人机对话体验实验</div>
       <div class="consent-org consent-copyright" id="consentCopyright">复旦大学新闻学院 · 硕士学位论文实验项目</div>
       <div class="consent-text">
         <h3>🎯 体验说明</h3>
@@ -1321,7 +1321,10 @@ body {
           为了保证实验数据的客观性，我们在开始前向您隐瞒了部分研究细节，在此向您说明：
         </p>
         <p style="color:#636e72; font-size:0.85rem; line-height:1.6; margin-bottom:10px;">
-          本研究的真实目的是探讨<b>“AI 所搭载的不同平台属性与社交情境如何影响用户的人机互动行为”</b>。因此，您刚刚交互的 AI 回复，实际上是<b>后台统一预设的标准文本</b>，并非基于实时大模型的生成，也并非针对您个人的真实情况给出的评价。
+          本研究的真实目的，是考察<b>同一个AI以不同方式呈现在您面前时</b>（界面外观、角色设定、出现场景的差异），以及您当时所处的困扰情境，会如何影响您的互动感受与表达意愿。您在实验开始时被<b>随机分配</b>到其中一种呈现方式，这与您个人的偏好、身份无关。
+        </p>
+        <p style="color:#636e72; font-size:0.85rem; line-height:1.6; margin-bottom:10px;">
+          还需要澄清两点：您看到的AI回复是<b>后台统一预设的标准文本</b>，并非实时大模型生成，也不是针对您个人情况的评价或建议，请不要据此做出任何现实决定。所有数据仅以编号形式汇总分析，不会与您的身份关联。
         </p>
         <p style="color:#636e72; font-size:0.85rem; line-height:1.6;">
           由于实验情境可能涉及部分日常焦虑与困扰，若您在作答结束后感到情绪不适，可随时通过邮箱联系研究团队（<b>liulian_0824@163.com</b>），或通过以下正规心理援助渠道寻求支持：
@@ -2512,6 +2515,10 @@ function submitDataToFeishu() {
     loading.style.display = 'none';
     if (data.success) {
       localStorage.setItem('exp_submitted_code_' + STATE.participantId, data.code);
+      // 标记本设备已完成，并清空本次会话身份，供同设备下一位被试重新随机
+      localStorage.setItem('ai_experiment_completed', '1');
+      localStorage.removeItem('exp_participant_id');
+      localStorage.removeItem('exp_assignment_' + STATE.participantId);
       // 成功，显示验证码
       codeSpan.textContent = data.code;
       codeArea.style.display = 'block';
@@ -2741,8 +2748,9 @@ document.addEventListener('DOMContentLoaded', function() {
 // ===== INIT LIKERT SCALES ON LOAD =====
 document.addEventListener('DOMContentLoaded', () => {
 
-  // 限制同设备重复填写
-  if (localStorage.getItem('ai_experiment_completed')) {
+  // 限制同设备重复填写（?test=1 研究者通道豁免）
+  const _isTestMode = new URLSearchParams(window.location.search).get('test') === '1';
+  if (!_isTestMode && localStorage.getItem('ai_experiment_completed')) {
     document.body.innerHTML = '<div style="text-align:center; padding:60px 20px; font-family:sans-serif;"><div style="font-size:4rem; margin-bottom:20px;">✅</div><h2 style="color:#2d3436; margin-bottom:10px;">感谢您的参与</h2><p style="color:#636e72; font-size:0.95rem;">您已完成本次实验。为保证研究数据的有效性，每台设备仅限作答一次。</p></div>';
     return;
   }
