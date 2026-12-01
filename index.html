@@ -1386,8 +1386,12 @@ body {
 
 <script>
 // ===== DATA & STATE =====
+const _storedPid = localStorage.getItem('exp_participant_id');
+const _pid = _storedPid || ('P' + Date.now() + '_' + Math.random().toString(36).substr(2, 6).toUpperCase());
+if (!_storedPid) localStorage.setItem('exp_participant_id', _pid);
+
 const STATE = {
-  participantId: 'P' + Date.now() + '_' + Math.random().toString(36).substr(2, 6).toUpperCase(),
+  participantId: _pid,
   timestamp: new Date().toISOString(),
   platformType: '',   // chatpal | aihelper | mindbuddy
   scenarioType: '',   // ability | relationship | direction
@@ -2451,6 +2455,15 @@ function submitDataToFeishu() {
   const loading = document.getElementById('submit-loading');
   const codeArea = document.getElementById('completion-code-area');
   const codeSpan = document.getElementById('completion-code');
+
+  // 防止同一被试重复提交
+  const savedCode = localStorage.getItem('exp_submitted_code_' + STATE.participantId);
+  if (savedCode) {
+    btn.style.display = 'none';
+    codeSpan.textContent = savedCode;
+    codeArea.style.display = 'block';
+    return;
+  }
   
   // 填写你在 Cloudflare / Sealos 部署的 Worker URL
   const WORKER_URL = 'https://1379167848-ft1m466xdk.ap-shanghai.tencentscf.com';
@@ -2498,6 +2511,7 @@ function submitDataToFeishu() {
   .then(data => {
     loading.style.display = 'none';
     if (data.success) {
+      localStorage.setItem('exp_submitted_code_' + STATE.participantId, data.code);
       // 成功，显示验证码
       codeSpan.textContent = data.code;
       codeArea.style.display = 'block';
