@@ -938,7 +938,7 @@ body {
           <label class="checkbox-item"><input type="checkbox" value="通用型：文心一言/通义千问"> 文心一言 / 通义千问</label>
           <label class="checkbox-item"><input type="checkbox" value="通用型：Kimi/豆包/DeepSeek"> Kimi / 豆包 / DeepSeek</label>
           <label class="checkbox-item"><input type="checkbox" value="情感型：星野/猫箱等"> 星野 / 猫箱等</label>
-          <label class="checkbox-item"><input type="checkbox" value="社交内嵌：微信元宝等"> 微信元宝/小微等</label>
+          <label class="checkbox-item"><input type="checkbox" value="社交内嵌：微信元宝等"> 微信元宝等</label>
           <label class="checkbox-item"><input type="checkbox" value="语音助手：Siri/小爱同学等"> Siri / 小爱同学等</label>
           <label class="checkbox-item"><input type="checkbox" value="其他"> 其他</label>
           <label class="checkbox-item"><input type="checkbox" value="都没用过"> 都没用过</label>
@@ -1204,6 +1204,8 @@ body {
     <div class="quest-page active" data-quest-page="1">
       <div class="questionnaire-section">
         <div class="card">
+          <div class="questionnaire-separator">以下关于刚才界面的描述</div>
+          <div id="scaleE2" style="margin-bottom:24px;"></div>
           <div class="questionnaire-separator">📝 请根据您的感受回答以下问题</div>
           <div id="scaleA"></div>
         </div>
@@ -1587,7 +1589,18 @@ const SCALES = {
       '我觉得这个AI有自己的想法',
       '我觉得这个AI能够感受情绪',
       '我觉得这个AI有意识',
-      '我觉得这个AI能够做出自主决定'
+      '我觉得这个AI能够做出自主决定',
+      '我觉得这个AI会感到开心或难过',
+      '我觉得这个AI会真正关心我的感受'
+    ]
+  },
+  E2: {
+    title: '界面感知',
+    items: [
+      '我觉得刚才这个界面的设计很有吸引力',
+      '我觉得这个平台给我的整体氛围偏向情感陪伴',
+      '我觉得这个平台给我的整体氛围偏向高效工具',
+      '我觉得这个AI出现在我日常社交会用的场景里'
     ]
   },
   B: {
@@ -2343,7 +2356,7 @@ function initQuestionnaire() {
   updateQuestProgress();
 
   // Render Likert scales
-  ['A', 'B', 'C1', 'D', 'F'].forEach(key => {
+  ['E2', 'A', 'B', 'C1', 'D', 'F'].forEach(key => {
     const container = document.getElementById('scale' + key);
     if (!container) return;
     container.innerHTML = '';
@@ -2390,7 +2403,7 @@ function initQuestionnaire() {
 function validateQuestionnaire() {
   const err = document.getElementById('quest-error');
   // Check all Likert scales
-  for (const key of ['A', 'B', 'C1', 'D', 'F']) {
+  for (const key of ['E2', 'A', 'B', 'C1', 'D', 'F']) {
     const count = SCALES[key].items.length;
     for (let i = 0; i < count; i++) {
       const sel = document.querySelector(`[data-name="q_${key}_${i}"] .likert-option.selected`);
@@ -2414,7 +2427,7 @@ function validateQuestionnaire() {
   err.style.display = 'none';
 
   // Collect data
-  for (const key of ['A', 'B', 'C1', 'D', 'F']) {
+  for (const key of ['E2', 'A', 'B', 'C1', 'D', 'F']) {
     SCALES[key].items.forEach((item, idx) => {
       const sel = document.querySelector(`[data-name="q_${key}_${idx}"] .likert-option.selected`);
       STATE.questionnaire[`${key}_${idx + 1}`] = sel ? parseInt(sel.dataset.value) : null;
